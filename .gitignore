@@ -1,0 +1,14 @@
+# Environnement virtuel (chacun crée le sien en local)
+venv/
+.venv/
+env/
+
+# Fichiers Python compilés
+__pycache__/
+*.pyc
+
+# Éditeurs et système
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
