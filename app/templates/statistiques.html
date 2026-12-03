@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block titre %}Statistiques{% endblock %}
+
+{% block content %}
+<h1>Analyse des données</h1>
+<p><em>77 produits seulement : ces statistiques sont descriptives et ne permettent aucune conclusion générale.</em></p>
+
+<h2>1. Prix par source</h2>
+<p>Les devises sont différentes : les prix ne se comparent pas d'une source à l'autre.</p>
+<table border="1" cellpadding="5">
+    <thead>
+        <tr>
+            <th>Source</th>
+            <th>Devise</th>
+            <th>Moyenne</th>
+            <th>Médiane</th>
+            <th>Écart-type</th>
+            <th>Minimum</th>
+            <th>1er quartile</th>
+            <th>3e quartile</th>
+            <th>Maximum</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for source, prix in stats.prix_par_source.items() %}
+        <tr>
+            <td>{{ source }}</td>
+            <td>{{ prix.devise }}</td>
+            <td>{{ prix.moyenne }}</td>
+            <td>{{ prix.mediane }}</td>
+            <td>{{ prix.ecart_type }}</td>
+            <td>{{ prix.min }}</td>
+            <td>{{ prix.q1 }}</td>
+            <td>{{ prix.q3 }}</td>
+            <td>{{ prix.max }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>2. Notes</h2>
+
+<h3>Note moyenne par source</h3>
+<table border="1" cellpadding="5">
+    <tr><th>Source</th><th>Note moyenne</th></tr>
+    {% for source, note in stats.note_par_source.items() %}
+    <tr><td>{{ source }}</td><td>{{ note }} / 5</td></tr>
+    {% endfor %}
+</table>
+
+<h3>Note moyenne par catégorie</h3>
+<table border="1" cellpadding="5">
+    <tr><th>Catégorie</th><th>Note moyenne</th></tr>
+    {% for categorie, note in stats.note_par_categorie.items() %}
+    <tr><td>{{ categorie }}</td><td>{{ note }} / 5</td></tr>
+    {% endfor %}
+</table>
+
+<h2>3. Corrélations</h2>
+<p>Une valeur proche de 0 signifie qu'il n'y a pas de lien entre les deux variables ; proche de 1 ou de -1, un lien fort.</p>
+<table border="1" cellpadding="5">
+    <tr><th>Variables</th><th>Source</th><th>Corrélation</th></tr>
+    {% for source, valeur in stats.correlation_prix_note.items() %}
+    <tr><td>Prix et note</td><td>{{ source }}</td><td>{{ valeur }}</td></tr>
+    {% endfor %}
+    <tr><td>Note et popularité (log du nombre de notes)</td><td>Toutes</td><td>{{ stats.correlation_note_popularite }}</td></tr>
+</table>
+
+<h2>4. Promotions Walmart (Smart TVs)</h2>
+<ul>
+    <li>Produits en promotion : {{ stats.promos.nombre }} sur {{ stats.promos.total }} ({{ stats.promos.part }} %)</li>
+    <li>Remise moyenne : {{ stats.promos.remise_moyenne }} %</li>
+</ul>
+
+<h3>Remises par marque</h3>
+<table border="1" cellpadding="5">
+    <thead>
+        <tr><th>Marque</th><th>Remise moyenne</th><th>Remise maximale</th><th>TV en promotion</th></tr>
+    </thead>
+    <tbody>
+        {% for ligne in stats.remises_par_marque %}
+        <tr>
+            <td>{{ ligne.marque }}</td>
+            <td>{{ ligne.remise_moyenne }} %</td>
+            <td>{{ ligne.remise_max }} %</td>
+            <td>{{ ligne.nombre }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h2>5. Graphiques</h2>
+
+<h3>Nombre de produits par catégorie</h3>
+<img src="data:image/png;base64,{{ graphiques.categories }}" alt="Nombre de produits par catégorie">
+<p>La catégorie Electronics domine, parce que tous les produits Walmart sont des Smart TVs.</p>
+
+<h3>Distribution des notes par source</h3>
+<img src="data:image/png;base64,{{ graphiques.notes }}" alt="Distribution des notes par source">
+<p>Les notes sont concentrées entre 4 et 5 sur les deux sources.</p>
+
+<h3>Prix en fonction de la note</h3>
+<img src="data:image/png;base64,{{ graphiques.prix_note }}" alt="Prix en fonction de la note">
+<p>Prix en EUR pour Amazon et en USD pour Walmart. Aucun lien net entre le prix et la note.</p>
+
+<h3>Comparaison des marques (au moins 3 produits)</h3>
+<img src="data:image/png;base64,{{ graphiques.marques }}" alt="Note moyenne et prix moyen par marque">
+<p>Sharp n'a aucune note : elle n'apparaît que dans le graphique des prix.</p>
+{% endblock %}

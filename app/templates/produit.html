@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block titre %}{{ produit.product_title }}{% endblock %}
+
+{% block content %}
+<p><a href="{{ url_for('main.catalogue') }}">&larr; Retour au catalogue</a></p>
+
+<h1>{{ produit.product_title }}</h1>
+
+<img src="{{ produit.image_url }}" alt="{{ produit.product_title }}" width="200">
+
+<h2>Informations</h2>
+<table border="1" cellpadding="5">
+    <tr><th>Marque</th><td>{{ produit.brand }}</td></tr>
+    <tr><th>Catégorie</th><td>{{ produit.category }} &gt; {{ produit.subcategory }}</td></tr>
+    <tr><th>Source</th><td>{{ produit.source }}</td></tr>
+    <tr><th>Prix</th><td>{{ produit.price }} {{ produit.currency }}</td></tr>
+    {% if produit.was_price is not none %}
+    <tr><th>Ancien prix</th><td>{{ produit.was_price }} {{ produit.currency }} (remise : {{ produit.discount_pct }} %)</td></tr>
+    {% endif %}
+    <tr><th>Disponibilité</th><td>{{ produit.availability }}</td></tr>
+    {% if produit.seller is not none %}
+    <tr><th>Vendeur</th><td>{{ produit.seller }}</td></tr>
+    {% endif %}
+    <tr>
+        <th>Note</th>
+        <td>
+            {% if produit.rating is not none %}
+                {{ produit.rating }} / 5 ({{ produit.rating_count }} avis)
+            {% else %}
+                N/A
+            {% endif %}
+        </td>
+    </tr>
+</table>
+
+<h2>Description</h2>
+{% if produit.product_description %}
+    <p>{{ produit.product_description }}</p>
+{% else %}
+    <p>Aucune description disponible.</p>
+{% endif %}
+
+<h2>Avis client</h2>
+{% if produit.review_text %}
+    <p>
+        <strong>{{ produit.review_rating }} / 5</strong>
+        {% if produit.review_title %} : {{ produit.review_title }}{% endif %}
+    </p>
+    <p>{{ produit.review_text }}</p>
+    {% if produit.review_date %}
+        <p><em>Publié le {{ produit.review_date }}</em></p>
+    {% endif %}
+{% else %}
+    <p>Aucun avis disponible.</p>
+{% endif %}
+
+<p><a href="{{ produit.product_url }}" target="_blank" rel="noopener">Voir le produit sur {{ produit.source }}</a></p>
+{% endblock %}

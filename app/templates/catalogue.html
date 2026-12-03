@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block titre %}Catalogue{% endblock %}
+
+{% block content %}
+<h1>Catalogue des produits</h1>
+
+<form method="get" action="{{ url_for('main.catalogue') }}">
+    <label for="categorie">Catégorie :</label>
+    <select name="categorie" id="categorie">
+        <option value="">Toutes</option>
+        {% for categorie in categories %}
+            <option value="{{ categorie }}" {% if categorie == categorie_choisie %}selected{% endif %}>{{ categorie }}</option>
+        {% endfor %}
+    </select>
+
+    <label for="source">Source :</label>
+    <select name="source" id="source">
+        <option value="">Toutes</option>
+        {% for source in sources %}
+            <option value="{{ source }}" {% if source == source_choisie %}selected{% endif %}>{{ source }}</option>
+        {% endfor %}
+    </select>
+
+    <button type="submit">Filtrer</button>
+</form>
+
+<p><strong>{{ produits|length }}</strong> produit(s) trouvé(s).</p>
+
+{% if produits %}
+<table border="1" cellpadding="5">
+    <thead>
+        <tr>
+            <th>Titre</th>
+            <th>Marque</th>
+            <th>Catégorie</th>
+            <th>Source</th>
+            <th>Prix</th>
+            <th>Note</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for produit in produits %}
+        <tr>
+            <td><a href="{{ url_for('main.produit', product_id=produit.product_id) }}">{{ produit.product_title }}</a></td>
+            <td>{{ produit.brand }}</td>
+            <td>{{ produit.category }}</td>
+            <td>{{ produit.source }}</td>
+            <td>{{ produit.price }} {{ produit.currency }}</td>
+            <td>
+                {% if produit.rating is not none %}
+                    {{ produit.rating }} / 5 ({{ produit.rating_count }} avis)
+                {% else %}
+                    N/A
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Aucun produit ne correspond à ces filtres.</p>
+{% endif %}
+{% endblock %}

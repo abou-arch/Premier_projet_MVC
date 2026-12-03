@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>{% block titre %}Catalogue Amazon & Walmart{% endblock %}</title>
+</head>
+<body>
+    <header>
+        <h2>Projet MVC Flask : produits Amazon & Walmart</h2>
+        <nav>
+            <a href="{{ url_for('main.catalogue') }}">Catalogue</a> |
+            <a href="{{ url_for('main.statistiques') }}">Statistiques</a>
+        </nav>
+        <hr>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
